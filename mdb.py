@@ -515,9 +515,8 @@ class MDB:
         _lock, _state = MDB.__seek_lock(self.index), MDB.__seek_state(self.index)
         
         while self.shm.buf[_lock]:
-            if self.shm.buf[_state] != MDB.STATE_RESPONCE:
-                if idle:
-                    sleep(MDB.TICK)
+            if self.shm.buf[_state] != MDB.STATE_RESPONCE:  # Это тяжелая проверка в Windows и sleep нужен принципиально
+                sleep(MDB.TICK)
             else:
                 break
         else:
