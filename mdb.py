@@ -37,6 +37,9 @@ class MDB:
         Мы создаем рабочий процесс, который монопольно общается с levelDB. Взаимодействие с
         другими процессами - через SharedMemory
 
+        XXX Примитив Event не может использоваться так как мы можем подключаться к DB даже из других инстанцев python
+            (из других main-процессов), поэтому smart-polling через sleep - наше фсё.
+
         Это Singleton - он либо создает SharedMemory либо подключается к существующей
 
         daemon=True - Безусловный "дроп" субпроцесса если родительский завершился
@@ -189,7 +192,7 @@ class MDB:
                     # Передаем все что нужно (для всех способов создания дочернего процесса)
                     args = (self.path, self.salt),
                     # при re-imports в spawn-процессе переназначенные сейчас во вне константы снова переназначатся внутри __maintainer_proc
-                    kwargs={attr: getattr(MDB, attr, None) for attr in ('SALT', 'BLOCK_SIZE', 'WRITE_BUFFER_SIZE', 'BLOOMFILTER', 'MAX_PROCESSES')}
+                    kwargs={attr: getattr(MDB, attr, None) for attr in ('SALT', 'BLOCK_SIZE', 'WRITE_BUFFER_SIZE', 'BLOOMFILTER', 'MAX_PROCESSES', 'TICK')}
                 )
                 
                 MDB.__maintainer_proc.start()
@@ -262,7 +265,7 @@ class MDB:
         signal.signal(signal.SIGTERM, signal.SIG_IGN)
 
         # Наследование констант при spawn-процессе
-        for attr in ('SALT', 'BLOCK_SIZE', 'WRITE_BUFFER_SIZE', 'BLOOMFILTER', 'MAX_PROCESSES'):
+        for attr in ('SALT', 'BLOCK_SIZE', 'WRITE_BUFFER_SIZE', 'BLOOMFILTER', 'MAX_PROCESSES', 'TICK'):
             if (val := kwargs.get(attr)) is not None:
                 setattr(MDB, attr, val)
                 setattr(DB, attr, val)

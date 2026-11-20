@@ -350,7 +350,7 @@ class MDBOrm(MDB):
 
         cls = type(self)
 
-        for attr in ('SALT', 'BLOCK_SIZE', 'WRITE_BUFFER_SIZE', 'BLOOMFILTER', 'MAX_PROCESSES'):
+        for attr in ('SALT', 'BLOCK_SIZE', 'WRITE_BUFFER_SIZE', 'BLOOMFILTER', 'MAX_PROCESSES', 'TICK'):
             if (val := getattr(cls, attr, None)) is not None:
                 setattr(MDB, attr, val)
             

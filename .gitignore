@@ -32,3 +32,6 @@ build/
 pidfile
 
 vcpkg*
+
+*.prof
+

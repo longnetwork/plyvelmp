@@ -12,8 +12,9 @@ from multiprocessing import shared_memory, Lock
 class SysLock:
     """
         Кросплатформенная альтернатива именованным мьютексам и файловым блокировкам
+        (Замена файловой блокировки для синхронизации разных инстанцев интерпретатора/процессов в ОС)
 
-        XXX НЕ рекурсивная
+        XXX: НЕ рекурсивная
     """
 
     SALT = __qualname__ + 'hTRxcJTsFYsMNsLg'
@@ -21,7 +22,6 @@ class SysLock:
     TICK = sys.getswitchinterval() / 3
 
     SIZE = struct.calcsize("P")
-
 
     def __init__(self, name=''):
         self.shm = None
@@ -48,7 +48,6 @@ class SysLock:
             
             shm.close()
             shm.unlink()
-
 
     def __enter__(self):
         self.acquire()
