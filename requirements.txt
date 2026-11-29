@@ -5,7 +5,7 @@ isort==7.0.0
 mccabe==0.7.0
 platformdirs==4.5.0
 plyvel==1.5.1
--e git+https://github.com/longnetwork/plyvelmp.git@5b5107ed9ee14e37abd2ecff861815e2ba873fca#egg=plyvelmp
+-e git+https://github.com/longnetwork/plyvelmp.git@6bb565889d7fb9526bef498649a9014968345098#egg=plyvelmp
 pycodestyle==2.14.0
 pyflakes==3.4.0
 pylint==4.0.4

@@ -6,7 +6,7 @@ __pycache__/
 
 !contrib/**
 
-
+python.geany
 
 .venv/
 
