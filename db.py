@@ -6,7 +6,6 @@
 
 import os, logging, threading
 
-# from ast import literal_eval
 from decimal import Decimal;  # noqa repr(...) == "Decimal('0')"
 import datetime;              # noqa repr(...) == 'datetime.datetime(2026, 3, 14, 23, 39, 25, 129640)'
 
@@ -84,8 +83,7 @@ class _DB:  # LevelDB не дается наследоваться
         if val is None: return None
 
         try:
-            # return literal_eval(val.decode())
-            return eval(val.decode())
+            return eval(val);  # .decode() не обязательно
         except Exception:
             raise RuntimeError(f"DB {self.path}: Invalid Value {val} for key {key}") from None
 
@@ -145,8 +143,7 @@ class _DB:  # LevelDB не дается наследоваться
                         else:
 
                             try:
-                                # yield key.decode()[prefix_len:], literal_eval(val.decode())
-                                yield key.decode()[prefix_len:], eval(val.decode())
+                                yield key.decode()[prefix_len:], eval(val);  # .decode() не обязательно
                             except Exception:
                                 raise RuntimeError(f"DB {self.path}: Invalid Value {val} for key {key}") from None
                             
@@ -230,9 +227,10 @@ class DB(_DB):
 
     
     def __new__(cls, path='DB'):
+        
         with cls.tlock:
             if path not in cls.db_instances:
-                self = super().__new__(cls); super(cls, self).__init__(path)
+                self = super().__new__(cls); super(DB, self).__init__(path);  # pylint: disable=R1725
                 cls.db_instances[path] = ( self, );  # Если без исключений то синглетон создан
             else:
                 self, *_ = cls.db_instances[path]

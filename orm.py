@@ -77,7 +77,7 @@ from time import time
 from copy import copy
 
 from .lexoint import LexoInt as _LexoInt
-from .mdb import MDB, SysLock  # noqa
+from .mdb import MDB, DB
 
 
 memoized = functools.cache
@@ -117,8 +117,6 @@ class MDBModel(dict):
 
         Аннотации :TableID и дочерние классы от :MDBModel обрабатываются с преобразованием данных при доступе к
         полю как к атрибуту инстанца класса (например через точку) или при создании объекта
-
-
 
 
         FIXME Подумать о парадигме "Loop Unrolling" для оптимизации конструктора
@@ -303,7 +301,7 @@ class MDBModel(dict):
 
 
 
-class MDBOrm(MDB):
+class OrmMixin:
     """
         Интерфейс MDB с дополнительными методами, заточенными под наследников MDBModel:
             insert, update, select, remove
@@ -347,12 +345,12 @@ class MDBOrm(MDB):
             В суппер классе есть статические переменные с доступом через имя класса MDB.xxx (из статических методов без self),
             поэтому должны предоставить механизм их перекрытия в наследниках (как глобальных констант)
         """
-
         cls = type(self)
 
+        mro = self.__class__.__mro__; PDB = mro[mro.index(OrmMixin) + 1]
         for attr in ('SALT', 'BLOCK_SIZE', 'WRITE_BUFFER_SIZE', 'BLOOMFILTER', 'MAX_PROCESSES', 'TICK'):
             if (val := getattr(cls, attr, None)) is not None:
-                setattr(MDB, attr, val)
+                setattr(PDB, attr, val);  # Передаем настройки в родительский класс низкоуровневого движка базы
             
         super().__init__(path)
 
@@ -383,8 +381,8 @@ class MDBOrm(MDB):
             if not callable(ikey):
                 ikeys_set.add(str(ikey))
                 
-            elif ikey in MDBOrm.ikeys_cache:
-                ikeys_set.add(MDBOrm.ikeys_cache[ikey])
+            elif ikey in OrmMixin.ikeys_cache:
+                ikeys_set.add(OrmMixin.ikeys_cache[ikey])
                 
             else:
                 lambda_src = inspect.getsource(ikey) or ''
@@ -396,7 +394,7 @@ class MDBOrm(MDB):
                     assert eval(lambda_src).__name__ == "<lambda>"
 
                     ikeys_set.add(lambda_src)
-                    MDBOrm.ikeys_cache[ikey] = lambda_src
+                    OrmMixin.ikeys_cache[ikey] = lambda_src
                     
                     logging.debug(f"Add lambda ikey '{lambda_src}' to cache")
                     
@@ -603,7 +601,7 @@ class MDBOrm(MDB):
                 wcount = super().get(table[:-1] + '#wcount') or 0
 
                 key_cache = hash(repr( (reverse, intersection, ckeys, seek, limit) ))
-                cache = MDBOrm.select_caches.setdefault(table, [0, {}]);  # cache ссылка на [wcount, {<key_cache>: result, ...}]
+                cache = OrmMixin.select_caches.setdefault(table, [0, {}]);  # cache ссылка на [wcount, {<key_cache>: result, ...}]
                 
                 if wcount == cache[0]:
                     if key_cache in cache[1]:
@@ -706,6 +704,14 @@ class MDBOrm(MDB):
         return self._length(Model.__name__)    
 
 
-
-
+     
+class MDBOrm(OrmMixin, MDB):  # Мультипроцессная версия 
+    pass
+    
+class DBOrm(OrmMixin, DB):    # Однопроцессная версия (до 10-ти, 50-ти раз быстрее)
+    def __init__(self, path='DB'):
+        super().__init__(path);   # Это Singleton
+        self.plock = self.tlock;  # Потоковая рекурсивная блокировка из DB
         
+    def close(self): pass
+

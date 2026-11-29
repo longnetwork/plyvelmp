@@ -16,7 +16,6 @@ from multiprocessing import (
 
 from time import sleep, time
 
-# from ast import literal_eval
 from decimal import Decimal;  # noqa repr(...) == "Decimal('0')"
 import datetime;              # noqa repr(...) == 'datetime.datetime(2026, 3, 14, 23, 39, 25, 129640)'
 
@@ -82,7 +81,7 @@ class MDB:
 
 
     # Мы можем подключаться из другой программы, где объекты синхронизации не доступны (работаем в режиме software lock)
-    TICK = SysLock.TICK = sys.getswitchinterval() / 6
+    TICK = SysLock.TICK = sys.getswitchinterval() / 3
     
     assert TICK > 0.0000001
 
@@ -108,14 +107,16 @@ class MDB:
 
     @staticmethod
     def __put_data(shm_buf, index, data):
-        seek = MDB.__seek_data(index)
         
-        raw = repr(data).encode() + b'\0'
-
-        if len(raw) > MDB.BLOCK_SIZE:
+        raw = repr(data).encode(); len_raw = len(raw)        
+        if len_raw + 1 > MDB.BLOCK_SIZE:  # + b'\0'
             raise BufferError
+
+        seek = MDB.__seek_data(index)
+        end = seek + len_raw
         
-        shm_buf[seek: seek + len(raw)] = raw
+        shm_buf[seek: end] = raw
+        shm_buf[end] = 0;  # b'\0'
 
     @staticmethod
     def __get_data(shm_buf, index):
@@ -124,12 +125,12 @@ class MDB:
         raw = bytes(shm_buf[seek: seek + MDB.BLOCK_SIZE])
 
         try:
-            end = raw.index(b'\0')
+            end = raw.index(0);  # b'\0'
         except ValueError:
             raise BufferError from None
 
-        # return literal_eval(raw[0: end].decode())
-        return eval(raw[0: end].decode())
+        # memoryview - без создания копии bytes[:end]
+        return eval(memoryview(raw)[:end]);  # XXX eval может принимать bytes и дополнительное decode() не нужно
 
     @staticmethod
     def __get_tasks(shm_buf):
@@ -143,7 +144,6 @@ class MDB:
     def __clr_locks(shm_buf):
         shm_buf[MDB.__seek_lock(0): MDB.__seek_lock(MDB.MAX_PROCESSES - 1) + 1] = bytes([False] * MDB.MAX_PROCESSES)
             
-
 
     __maintainer_proc = None
 
@@ -267,8 +267,7 @@ class MDB:
         # Наследование констант при spawn-процессе
         for attr in ('SALT', 'BLOCK_SIZE', 'WRITE_BUFFER_SIZE', 'BLOOMFILTER', 'MAX_PROCESSES', 'TICK'):
             if (val := kwargs.get(attr)) is not None:
-                setattr(MDB, attr, val)
-                setattr(DB, attr, val)
+                setattr(MDB, attr, val); setattr(DB, attr, val)
 
         # Создание нового SharedMemory. FileExistsError не может быть (возможность проверяется под системной блокировкой ОС)    
 
@@ -308,7 +307,7 @@ class MDB:
                             elif method == 'delete':
                                 wb.delete(key)
                             else:
-                                raise RuntimeError(f"Unsupported batch method: {repr(method)[0:125]}...")
+                                raise RuntimeError(f"Unsupported batch method: {repr(method)[0:128]}...")
 
                     except GeneratorExit:  # Мы закрываем генератор во вне, поэтому нужно предотвратить очистку транзакций
                         pass
@@ -327,6 +326,9 @@ class MDB:
         try:
 
             db = DB(db_path)
+
+            INACTIVITY = MDB.TICK * 9;  # На порядок больше TICK
+            activity = 0
             
             while any(MDB.__get_locks(shm.buf)):
             
@@ -346,7 +348,7 @@ class MDB:
                         try:
                             request = _get_request(i)
                             if not isinstance(request, dict):
-                                raise RuntimeError(f"Malformed request data: {repr(request)[0:125]}...")
+                                raise RuntimeError(f"Malformed request data: {repr(request)[0:128]}...")
 
                             method = request.get('method')
 
@@ -440,7 +442,7 @@ class MDB:
 
 
                             else:
-                                raise RuntimeError(f"Unsupported method: {repr(method)[0:125]}...")
+                                raise RuntimeError(f"Unsupported method: {repr(method)[0:128]}...")
 
                                 
                         except Exception as e:
@@ -463,8 +465,12 @@ class MDB:
 
                         shm.buf[MDB.__seek_lock(i)] = False;  # Слот освобожден для новых захватов. 1 байт - атомарная операция
 
-                if idle:
-                    sleep(MDB.TICK);  # FIXME: Ускорение без уменьшения TICK (и нагружения CPU) предполагает TICK адаптивным
+                if not idle:
+                    activity = time()
+                else:
+                    if time() - activity > INACTIVITY:
+                        activity = 0
+                        sleep(MDB.TICK)
                     
         finally:
 
@@ -513,16 +519,16 @@ class MDB:
     
     def _wait_responce(self, idle=True):
         _lock, _state = MDB.__seek_lock(self.index), MDB.__seek_state(self.index)
-        
+
         while self.shm.buf[_lock]:
-            if self.shm.buf[_state] != MDB.STATE_RESPONCE:  # Это тяжелая проверка в Windows и sleep нужен принципиально
-                sleep(MDB.TICK)
+            if self.shm.buf[_state] != MDB.STATE_RESPONCE:
+                # sleep(MDB.TICK / 3)
+                sleep(0)
             else:
                 break
         else:
             # self.shm.buf[seek] = MDB.STATE_IDLE
             raise ConnectionError("Workflow completed")
-
             
         res = self._get_responce()
 
