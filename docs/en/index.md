@@ -2,7 +2,7 @@
 
 `plyvelmp` is a library for accessing a single LevelDB database from multiple processes and independent Python instances. It also provides a small ORM with models, tables, and search indexes.
 
-> **For LLMs and coding agents:** use the standalone [prompt.md](prompt.md). It contains the context required to work with the library and does not depend on the rest of the documentation.
+> **For LLMs and coding agents:** use the standalone [prompt.md](https://raw.githubusercontent.com/longnetwork/plyvelmp/main/docs/en/prompt.md). It contains the context required to work with the library and does not depend on the rest of the documentation.
 
 ## Key features
 
@@ -77,4 +77,4 @@ The maintainer process keeps running while at least one connection is open. Afte
 
 - [ORM: models, indexes, and CRUD](orm.md) — the recommended way to work with the library.
 - [Low-level MDB](mdb.md) — keys, values, iterators, and batch writes without the ORM.
-- [Prompt for coding agents](prompt.md) — standalone instructions for using the API correctly.
+- [Prompt for coding agents](https://raw.githubusercontent.com/longnetwork/plyvelmp/main/docs/en/prompt.md) — standalone instructions for using the API correctly.
