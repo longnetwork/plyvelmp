@@ -327,7 +327,7 @@ class MDB:
 
             db = DB(db_path)
 
-            INACTIVITY = MDB.TICK * 9;  # На порядок больше TICK
+            INACTIVITY = MDB.TICK * (9 + MDB.MAX_PROCESSES);  # На порядок больше TICK
             activity = 0
             
             while any(MDB.__get_locks(shm.buf)):
