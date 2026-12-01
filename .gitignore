@@ -35,3 +35,6 @@ vcpkg*
 
 *.prof
 
+.aider*
+aider*
+raider*
