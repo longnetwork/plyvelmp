@@ -6,7 +6,7 @@ from setuptools import setup
 
 setup(
     name='plyvelmp',
-    version='3.1',
+    version='3.2',
     description='Support for connections to the same leveldb from different processes',
     
     author='Steep Pepper',

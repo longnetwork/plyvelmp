@@ -175,7 +175,7 @@ class MDB:
                 # Аттач к существующей SharedMemory
                 self.shm = shared_memory.SharedMemory(name=self.salt, create=False)
                 # XXX чтобы не создатели SharedMemory не убивали в /dev/shm дескриптор SharedMemory
-                if os.name == 'posix': resource_tracker.unregister(self.shm._name, 'shared_memory');  
+                # if os.name == 'posix': resource_tracker.unregister(self.shm._name, 'shared_memory');  
                 
                 logging.info(f"Attach SharedMemory {self.shm.name}, process {current_process().name}")
                 
