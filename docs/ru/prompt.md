@@ -10,7 +10,7 @@
 
 ```python
 from plyvelmp import MDB, MDBModel, MDBOrm, TableID
-from plyvelmp.orm import DBOrm
+from plyvelmp import DBOrm
 ```
 
 - `MDB` — низкоуровневый интерфейс ключ—значение.
@@ -272,7 +272,7 @@ with db.write_batch() as batch:
 `DBOrm` имеет тот же ORM-интерфейс, но предназначен только для одного процесса:
 
 ```python
-from plyvelmp.orm import DBOrm
+from plyvelmp import DBOrm
 
 db = DBOrm("DB")
 ```

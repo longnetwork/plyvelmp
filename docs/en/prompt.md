@@ -10,7 +10,7 @@ Main imports:
 
 ```python
 from plyvelmp import MDB, MDBModel, MDBOrm, TableID
-from plyvelmp.orm import DBOrm
+from plyvelmp import DBOrm
 ```
 
 - `MDB` — the low-level key-value interface.
@@ -272,7 +272,7 @@ The batch is rolled back on an exception. Inside the context, use only `batch.pu
 `DBOrm` has the same ORM interface but is intended for a single process only:
 
 ```python
-from plyvelmp.orm import DBOrm
+from plyvelmp import DBOrm
 
 db = DBOrm("DB")
 ```

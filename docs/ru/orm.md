@@ -273,7 +273,7 @@ class Session(MDBModel):
 ## Однопроцессный вариант DBOrm
 
 ```python
-from plyvelmp.orm import DBOrm
+from plyvelmp import DBOrm
 
 db = DBOrm("DB")
 ```

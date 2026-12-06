@@ -8,5 +8,6 @@ from .syslock import SysLock
 
 from .orm import (
     MDBOrm, MDBModel, TableID,
+    DBOrm,
 )
 

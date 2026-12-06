@@ -273,7 +273,7 @@ By default, comparing models with `==` ignores `id` and `timestamp` and compares
 ## Single-process DBOrm
 
 ```python
-from plyvelmp.orm import DBOrm
+from plyvelmp import DBOrm
 
 db = DBOrm("DB")
 ```
