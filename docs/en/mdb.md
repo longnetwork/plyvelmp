@@ -119,7 +119,7 @@ with db.write_batch() as batch:
         batch.delete(prefix + key)  # The iterator returns the key without prefix
 ```
 
-Reverse nesting is not allowed: do not create a `write_batch()` while an iterator is active on the same connection. Do not call `db.get()`, `db.put()`, or any other operations through the same connection, except for the iterator described above, until the batch is complete. Nested batches on the same connection are not supported.
+Reverse nesting is not optimal. Do not call `db.get()`, `db.put()`, or any other operations through the same connection, except for the iterator described above, until the batch is complete. Nested batches on the same connection are not supported.
 
 ## Configuration
 
