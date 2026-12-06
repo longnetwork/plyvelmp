@@ -110,7 +110,16 @@ with db.write_batch() as batch:
 
 All operations in the batch are performed as a single transaction. If an exception occurs inside the block, the changes are rolled back.
 
-Inside the context, use only `batch.put()` and `batch.delete()`. Do not call `db.get()`, `db.put()`, iterators, or other operations through the same connection until the batch is complete. Nested batches on the same connection are not supported.
+Inside the context, use `batch.put()` and `batch.delete()`. Creating a `db.iterator()` on the same connection is also allowed: this is the standard way to delete multiple keys by prefix.
+
+```python
+prefix = "user."
+with db.write_batch() as batch:
+    for key, _ in db.iterator(prefix=prefix):
+        batch.delete(prefix + key)  # The iterator returns the key without prefix
+```
+
+Reverse nesting is not allowed: do not create a `write_batch()` while an iterator is active on the same connection. Do not call `db.get()`, `db.put()`, or any other operations through the same connection, except for the iterator described above, until the batch is complete. Nested batches on the same connection are not supported.
 
 ## Configuration
 

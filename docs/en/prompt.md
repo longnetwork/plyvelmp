@@ -265,7 +265,16 @@ with db.write_batch() as batch:
     batch.delete("user.2")
 ```
 
-The batch is rolled back on an exception. Inside the context, use only `batch.put()` and `batch.delete()`; do not perform other operations through the same connection. Do not create nested batches.
+The batch is rolled back on an exception. Inside the context, use `batch.put()` and `batch.delete()`. Creating a `db.iterator()` on the same connection is also allowed: this is the standard way to delete multiple keys by prefix.
+
+```python
+prefix = "user."
+with db.write_batch() as batch:
+    for key, _ in db.iterator(prefix=prefix):
+        batch.delete(prefix + key)  # The iterator returns the key without prefix
+```
+
+Reverse nesting is not allowed: do not create a `write_batch()` while an iterator is active on the same connection. Do not call `db.get()`, `db.put()`, or any other operations through the same connection, except for the iterator described above, until the batch is complete. Do not create nested batches.
 
 ## DBOrm
 
