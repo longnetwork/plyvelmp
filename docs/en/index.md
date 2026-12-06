@@ -75,6 +75,6 @@ The maintainer process keeps running while at least one connection is open. Afte
 
 ## Sections
 
-- [ORM: models, indexes, and CRUD](orm.md) — the recommended way to work with the library.
 - [Low-level MDB](mdb.md) — keys, values, iterators, and batch writes without the ORM.
+- [ORM: models, indexes, and CRUD](orm.md) — the recommended way to work with the library.
 - [Prompt for coding agents](https://raw.githubusercontent.com/longnetwork/plyvelmp/main/docs/en/prompt.md) — standalone instructions for using the API correctly.
