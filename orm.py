@@ -601,7 +601,7 @@ class OrmMixin:
                 wcount = super().get(table[:-1] + '#wcount') or 0
 
                 key_cache = hash(repr( (reverse, intersection, ckeys, seek, limit) ))
-                cache = OrmMixin.select_caches.setdefault(table, [0, {}]);  # cache ссылка на [wcount, {<key_cache>: result, ...}]
+                cache = self.select_caches.setdefault(table, [0, {}]);  # cache ссылка на [wcount, {<key_cache>: result, ...}]
                 
                 if wcount == cache[0]:
                     if key_cache in cache[1]:
