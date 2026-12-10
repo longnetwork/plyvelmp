@@ -381,8 +381,8 @@ class OrmMixin:
             if not callable(ikey):
                 ikeys_set.add(str(ikey))
                 
-            elif ikey in OrmMixin.ikeys_cache:
-                ikeys_set.add(OrmMixin.ikeys_cache[ikey])
+            elif ikey in self.ikeys_cache:
+                ikeys_set.add(self.ikeys_cache[ikey])
                 
             else:
                 lambda_src = inspect.getsource(ikey) or ''
@@ -394,7 +394,7 @@ class OrmMixin:
                     assert eval(lambda_src).__name__ == "<lambda>"
 
                     ikeys_set.add(lambda_src)
-                    OrmMixin.ikeys_cache[ikey] = lambda_src
+                    self.ikeys_cache[ikey] = lambda_src
                     
                     logging.debug(f"Add lambda ikey '{lambda_src}' to cache")
                     
