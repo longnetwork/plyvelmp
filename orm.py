@@ -81,7 +81,7 @@ from .mdb import MDB, DB
 
 
 memoized = functools.cache
-
+cached_property = functools.cached_property
 
 LEXOINT_SIZE = 16
 TableID = "LexoInt | int | str"
@@ -171,7 +171,8 @@ class MDBModel(dict):
                     d.setdefault(attr, value)
                     continue
 
-                if callable(value) or isinstance(value, (staticmethod, classmethod, property)): continue;  # Пропуск пользовательских утилит в классе
+                if callable(value) or isinstance(value, (staticmethod, classmethod, property, cached_property)):
+                    continue;                                                                              # Пропуск пользовательских утилит в классе
 
                 d.setdefault(attr, value);                                                                 # Обычное поле
                 
