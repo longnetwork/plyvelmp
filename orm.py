@@ -547,25 +547,6 @@ class OrmMixin:
 
     def update(self, data: "MDBModel", /):
         self._update(type(data).__name__, data)
-
-    def _upsert(self, table, /, data: dict) -> bool:
-        """
-            UPSERT операция: Обновления или вставки новой записи если в базе еще нет data
-
-            TODO: Не защищена от коллизии при UPSERT из разных процессов (юзать SysLock по необходимости)
-        """
-        with self.plock:
-            table_id: LexoInt = data.get('id')
-            if table_id is None or not self._getrow(table, table_id):
-                self._insert(table, data, ikeys=data.ikeys);  # Создаст новый валидный table_id
-                return True;   # Запись создана
-            else:
-                self._update(table, data);                    # Обновит data по table_id
-                return False;  # Запись обновлена
-
-    def upsert(self, data: "MDBModel", /) -> bool:
-        return self._upsert(type(data).__name__, data)
-
     
     def _select(self, table, /,
                 reverse=True, mode: "union | inter" = 'inter', *,
