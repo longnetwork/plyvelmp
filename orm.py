@@ -573,6 +573,9 @@ class OrmMixin:
                - при reverse=False изначально seek=None, затем равен последнему id в выборке, увеличенному на 1-цу;
                - при reverse=True изначально seek=None, затем равен последнему id в выборке, уменьшенному на 1-цу;
                - при limit=1 в селекции будет id, равный seek (если такой id есть), или следующий в направлении reverse
+
+            FIXME: порядок ckeys может кардинально влиять на производительность выборки
+                   (Пересечение ключей лучше реализовывать на составном ключе: `ckey="keyA:keyB"`)
         """
         ckeys = ckeys if ckeys is not None else ['']
         
@@ -625,11 +628,12 @@ class OrmMixin:
                                     
                                 else:
                                     _ckeys = val.get('ckeys') or []
-                                    if all( str(k) in _ckeys for k in ckeys ):
+                                    if all( (k in _ckeys) for k in ckeys ):
                                         result.append(val)
                                         if (count := count + 1) >= limit: break
                     else:
-                        continue
+                        if not intersection:
+                            continue
 
                     break
 
