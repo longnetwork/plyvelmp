@@ -69,7 +69,7 @@
 """
 
 
-# pylint: disable=C0123,W0123,R0204,W0611
+# pylint: disable=C0123,W0123,R0204,W0611,W0613
 
 import sys, inspect, logging, re, functools
 
@@ -205,13 +205,21 @@ class MDBModel(dict):
                 raise e
 
     @staticmethod
-    def cast_value(value, ann):
+    def __cast_value(value, annotation):
         if value is not None:
-            if ann is TableID:
+            if annotation is TableID:
                 return LexoInt(value);                                 # Приведение id к LexoInt
-            elif isinstance(ann, type) and issubclass(ann, MDBModel):  # Словари преобразуем в объекты MDBModel
-                if type(value) is not ann:
-                    return ann(value);                                 # Вызов конструктора MDBModel
+            elif isinstance(annotation, type) and issubclass(annotation, MDBModel):  # Словари преобразуем в объекты MDBModel
+                if type(value) is not annotation:
+                    return annotation(value);                          # Вызов конструктора MDBModel
+        return value
+
+    @staticmethod
+    def cast_set(value, annotation):  # Подходит для перегрузки
+        return value
+
+    @staticmethod
+    def cast_get(value, annotation):  # Подходит для перегрузки
         return value
         
     
@@ -225,7 +233,7 @@ class MDBModel(dict):
         self.__set_defaults(); self.__check_required();  
 
         for field, ann in type(self).annotations().items():  # После __check_required() аннотированые self[field] точно есть
-            self[field] = type(self).cast_value(self[field], ann)
+            self[field] = type(self).cast_set( MDBModel.__cast_value(self[field], ann), ann )
 
             
     def __setattr__(self, key, value):
@@ -237,7 +245,7 @@ class MDBModel(dict):
             raise AssertionError('ikeys can Not Change after Declaration')
 
         if key in (a := type(self).annotations()):
-            value = type(self).cast_value(value, a[key])
+            ann = a[key]; value = type(self).cast_set( MDBModel.__cast_value(value, ann), ann )
             
         self[key] = value
 
@@ -247,7 +255,7 @@ class MDBModel(dict):
             
             value = self[item]
             if item in (a := type(self).annotations()):
-                value = type(self).cast_value(value, a[item])
+                ann = a[item]; value = type(self).cast_get( MDBModel.__cast_value(value, ann), ann )
                 
             return value
             
