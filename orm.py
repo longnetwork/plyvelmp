@@ -209,9 +209,9 @@ class MDBModel(dict):
         if value is not None:
             if annotation is TableID:
                 return LexoInt(value);                                 # Приведение id к LexoInt
-            elif isinstance(annotation, type) and issubclass(annotation, MDBModel):  # Словари преобразуем в объекты MDBModel
-                if type(value) is not annotation:
-                    return annotation(value);                          # Вызов конструктора MDBModel
+            # ~ elif isinstance(annotation, type) and issubclass(annotation, MDBModel):  # Словари преобразуем в объекты MDBModel
+                # ~ if type(value) is not annotation:
+                    # ~ return annotation(value);                          # Вызов конструктора MDBModel
         return value
 
     @staticmethod
