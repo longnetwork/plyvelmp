@@ -117,8 +117,6 @@ class Session(MDBModel):
     ]
 ```
 
-Аннотация класса-потомка `MDBModel` преобразует словарь во вложенную модель.
-
 ## Индексы
 
 Индекс `items` добавляется автоматически всем записям. Остальные индексы задаются через `ikeys`.
@@ -137,7 +135,24 @@ role=admin
 
 Переименование класса меняет таблицу. Изменение `ikeys`, формата индексного ключа или обязательных полей не мигрирует старые данные автоматически. Для таких изменений нужна миграция или переиндексация до обращения обычного кода к данным.
 
-Наследники `MDBModel` могут переопределять `cast_set()` и `cast_get()` для преобразования данных при записи и чтении (например, сериализация `TLObject` в hex и обратно, см. `../crawler/db/tables.py`).
+Наследники `MDBModel` могут переопределять `cast_set()` и `cast_get()` для преобразования данных при записи и чтении:
+
+```python
+class Entity(MDBModel):
+    entity: "hex" = None
+
+    @staticmethod
+    def cast_set(value, annotation):
+        if annotation == "hex" and isinstance(value, TLObject):
+            return dumps_tl(value)
+        return value
+
+    @staticmethod
+    def cast_get(value, annotation):
+        if annotation == "hex" and isinstance(value, str):
+            return loads_tl(value)
+        return value
+```
 
 ## CRUD через MDBOrm
 

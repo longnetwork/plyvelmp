@@ -117,8 +117,6 @@ class Session(MDBModel):
     ]
 ```
 
-An annotation containing an `MDBModel` subclass converts a dictionary into a nested model.
-
 ## Indexes
 
 The `items` index is automatically added to all records. Other indexes are defined through `ikeys`.
@@ -137,7 +135,24 @@ These calculated strings, not lambdas or condition dictionaries, are passed to `
 
 Renaming a class changes the table. Changing `ikeys`, the index key format, or required fields does not migrate old data automatically. Such changes require migration or reindexing before regular code accesses the data.
 
-Descendants of `MDBModel` can override `cast_set()` and `cast_get()` to transform data when writing and reading (for example, serialization of `TLObject` to hex and back, see `../crawler/db/tables.py`).
+Descendants of `MDBModel` can override `cast_set()` and `cast_get()` to transform data when writing and reading:
+
+```python
+class Entity(MDBModel):
+    entity: "hex" = None
+
+    @staticmethod
+    def cast_set(value, annotation):
+        if annotation == "hex" and isinstance(value, TLObject):
+            return dumps_tl(value)
+        return value
+
+    @staticmethod
+    def cast_get(value, annotation):
+        if annotation == "hex" and isinstance(value, str):
+            return loads_tl(value)
+        return value
+```
 
 ## CRUD with MDBOrm
 

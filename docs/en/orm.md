@@ -42,7 +42,7 @@ user["info"] = {"language": "en"}
 - A default value is applied when the object is created.
 - Mutable default values are copied with `copy()`, meaning shallow copying is used.
 - Ordinary annotations such as `int | str` are metadata, not full runtime validation.
-- The special `TableID` annotation and `MDBModel` subclasses perform value conversion.
+- The special `TableID` annotation perform value conversion.
 - The `id` field is already declared in the base model. It does not need to be specified for insertion.
 - By default, the `timestamp` field is populated with the result of `time()` when the object is created and is not automatically refreshed by `update()`.
 
@@ -68,8 +68,6 @@ class Entity(MDBModel):
             return loads_tl(value)
         return value
 ```
-
-Real-world examples of such transformations are provided in `../crawler/db/tables.py`: serialization of `TLObject` to a hex string and back, normalization of search queries, and so on.
 
 ## Indexes
 
