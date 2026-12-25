@@ -48,6 +48,29 @@ user["info"] = {"language": "ru"}
 
 Не переопределяйте `__repr__()`: представление словаря используется для сериализации. Для пользовательского отображения можно переопределить `__str__()`.
 
+### Преобразование данных
+
+Наследники `MDBModel` могут переопределить статические методы `cast_set()` и `cast_get()` для преобразования значений при записи в словарь и при чтении из него:
+
+```python
+class Entity(MDBModel):
+    entity: "hex" = None
+
+    @staticmethod
+    def cast_set(value, annotation):
+        if annotation == "hex" and isinstance(value, TLObject):
+            return dumps_tl(value)
+        return value
+
+    @staticmethod
+    def cast_get(value, annotation):
+        if annotation == "hex" and isinstance(value, str):
+            return loads_tl(value)
+        return value
+```
+
+Реальные примеры таких преобразований приведены в `../crawler/db/tables.py`: сериализация `TLObject` в hex-строку и обратно, нормализация поисковых запросов и т.д.
+
 ## Индексы
 
 Список `ikeys` описывает поисковые индексы. Индекс `items` добавляется автоматически всем моделям и позволяет выбирать все записи.
@@ -177,7 +200,7 @@ all_users = db.select(User, reverse=False)
 admins = db.select(User, ckeys="role=admin")
 ```
 
-Пересечение нескольких условий — режим по умолчанию:
+Пересечение нескольких условий — режим по умолчанию. Для оптимизации передавайте в `ckeys` сначала ключ индекса, который ожидаемо содержит меньше записей:
 
 ```python
 admins = db.select(

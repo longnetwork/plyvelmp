@@ -133,9 +133,11 @@ uid=42
 role=admin
 ```
 
-These calculated strings, not lambdas or condition dictionaries, are passed to `select(ckeys=...)`. The strings must exactly match the results of the index lambdas.
+These calculated strings, not lambdas or condition dictionaries, are passed to `select(ckeys=...)`. The strings must exactly match the results of the index lambdas. For `mode="inter"`, pass the index key expected to contain fewer records first in `ckeys` — this speeds up intersection.
 
 Renaming a class changes the table. Changing `ikeys`, the index key format, or required fields does not migrate old data automatically. Such changes require migration or reindexing before regular code accesses the data.
+
+Descendants of `MDBModel` can override `cast_set()` and `cast_get()` to transform data when writing and reading (for example, serialization of `TLObject` to hex and back, see `../crawler/db/tables.py`).
 
 ## CRUD with MDBOrm
 

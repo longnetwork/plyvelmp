@@ -48,6 +48,29 @@ user["info"] = {"language": "en"}
 
 Do not override `__repr__()`: the dictionary representation is used for serialization. You can override `__str__()` for custom display.
 
+### Data transformations
+
+Descendants of `MDBModel` can override the static methods `cast_set()` and `cast_get()` to transform values when writing to the dictionary and when reading from it:
+
+```python
+class Entity(MDBModel):
+    entity: "hex" = None
+
+    @staticmethod
+    def cast_set(value, annotation):
+        if annotation == "hex" and isinstance(value, TLObject):
+            return dumps_tl(value)
+        return value
+
+    @staticmethod
+    def cast_get(value, annotation):
+        if annotation == "hex" and isinstance(value, str):
+            return loads_tl(value)
+        return value
+```
+
+Real-world examples of such transformations are provided in `../crawler/db/tables.py`: serialization of `TLObject` to a hex string and back, normalization of search queries, and so on.
+
 ## Indexes
 
 The `ikeys` list describes search indexes. The `items` index is automatically added to all models and allows all records to be selected.
@@ -177,7 +200,7 @@ Querying by one index:
 admins = db.select(User, ckeys="role=admin")
 ```
 
-Intersection of multiple conditions is the default mode:
+Intersection of multiple conditions is the default mode. For optimization, pass the index key expected to contain fewer records first in `ckeys`:
 
 ```python
 admins = db.select(
